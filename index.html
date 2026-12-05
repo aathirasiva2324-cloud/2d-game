@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>UMBRA–PENUMBRA: Shadow Circuit</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="game-wrapper">
+    <!-- Main 2D Canvas -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- HUD Overlay (Visible during gameplay) -->
+    <div id="hud" class="hud hidden" aria-hidden="true">
+      <div class="hud-top">
+        <!-- Health / Observatory Integrity -->
+        <div class="hud-panel hud-health">
+          <div class="hud-label">
+            <span class="dot dot-cyan"></span>
+            OBSERVATORY INTEGRITY
+          </div>
+          <div class="bar-track">
+            <div id="health-bar-fill" class="bar-fill bar-health" style="width: 100%"></div>
+          </div>
+          <div id="health-value" class="hud-subvalue">100%</div>
+        </div>
+
+        <!-- Survival Timer & Level -->
+        <div class="hud-panel hud-timer">
+          <div id="hud-level-badge" class="level-badge">LEVEL 01 // CONTROLLED TUTORIAL ROOM</div>
+          <div id="timer-display" class="timer-value">01:00</div>
+          <div id="hud-objective" class="hud-objective">OBJ: Balance both motors &amp; keep identical charges apart (60s)</div>
+          <div class="bar-track bar-track-thin">
+            <div id="timer-bar-fill" class="bar-fill bar-timer" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Score & Quick Controls -->
+        <div class="hud-panel hud-score">
+          <div class="score-row">
+            <div>
+              <div class="hud-label">SCORE</div>
+              <div id="score-value" class="score-number">000000</div>
+            </div>
+            <div id="combo-badge" class="combo-badge">x1.0</div>
+          </div>
+          <div class="hud-quick-actions">
+            <button id="hud-sound-btn" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
+            <button id="hud-pause-btn" class="icon-btn" title="Pause (Esc / P)" aria-label="Pause Game">⏸</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tutorial & Warning Banners -->
+      <div class="hud-banners">
+        <div id="achievement-toast" class="achievement-toast hidden">
+          <span class="ach-icon">🏆</span>
+          <div>
+            <div class="ach-kicker">ACHIEVEMENT UNLOCKED</div>
+            <div id="ach-title" class="ach-title">Harmony Adept</div>
+          </div>
+        </div>
+        <div id="tutorial-banner" class="tutorial-banner hidden">
+          <span class="tut-tag">TUTORIAL</span>
+          <span id="tutorial-text">Use Mouse Drag, A/D, or ←/→ to balance power between both motors.</span>
+        </div>
+        <div id="warning-banner" class="warning-banner hidden">
+          <span id="warning-text">⚠ WARNING: IDENTICAL CHARGE COLLISION!</span>
+        </div>
+      </div>
+
+      <!-- Bottom Power Meter Strip -->
+      <div class="hud-bottom">
+        <div class="power-meter-panel">
+          <div class="power-side power-left">
+            <div>
+              <div class="power-name">UMBRA MOTOR</div>
+              <div class="motor-mini-health">HP <span id="hud-umbra-hp">100%</span></div>
+            </div>
+            <span id="hud-umbra-pct" class="power-pct">50%</span>
+          </div>
+          <div class="power-balance-center">
+            <div class="balance-label-row">
+              <span>CIRCUIT STABILITY (<span id="stability-pct">100%</span>)</span>
+              <span id="stability-status" class="stability-tag stable">BALANCED</span>
+            </div>
+            <div class="bar-track">
+              <div id="stability-bar-fill" class="bar-fill bar-stability" style="width: 100%"></div>
+            </div>
+          </div>
+          <div class="power-side power-right">
+            <span id="hud-penumbra-pct" class="power-pct">50%</span>
+            <div style="text-align: right;">
+              <div class="power-name">PENUMBRA MOTOR</div>
+              <div class="motor-mini-health">HP <span id="hud-penumbra-hp">100%</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Menu Overlay -->
+    <div id="menu-screen" class="overlay-screen active">
+      <div class="menu-container">
+        <div class="title-emblem">
+          <div class="emblem-ring"></div>
+          <div class="emblem-core"></div>
+        </div>
+        <p class="subtitle-kicker">OBSERVATORY SECTOR 07 // SHADOW CIRCUIT</p>
+        <h1 class="game-title" data-text="UMBRA–PENUMBRA">
+          <span class="title-umbra">UMBRA</span><span class="title-dash">–</span><span class="title-penumbra">PENUMBRA</span>
+        </h1>
+        <p class="game-tagline">SHADOW CIRCUIT SURVIVAL</p>
+
+        <div class="menu-buttons">
+          <button id="btn-play" class="sci-btn sci-btn-primary">
+            <span class="btn-glow"></span>
+            <span class="btn-text">▶ PLAY MISSION</span>
+          </button>
+          <button id="btn-levels" class="sci-btn">
+            <span class="btn-text">◈ LEVEL SELECT</span>
+          </button>
+          <button id="btn-howto" class="sci-btn">
+            <span class="btn-text">? HOW TO PLAY</span>
+          </button>
+          <button id="btn-settings" class="sci-btn">
+            <span class="btn-text">⚙ SETTINGS</span>
+          </button>
+          <button id="btn-menu-sound" class="sci-btn sci-btn-subtle">
+            <span id="menu-sound-label" class="btn-text">🔊 SOUND: ON</span>
+          </button>
+        </div>
+
+        <div class="menu-footer-hint">
+          Best Score: <span id="menu-best-score">0</span> · Controls: <span>Mouse Drag</span> · <span>A / D</span> · <span>← / →</span> · <span>Space</span> · <span>Esc / P</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Level Selection Screen -->
+    <div id="level-screen" class="overlay-screen">
+      <div class="modal-card">
+        <h2 class="modal-title">SELECT OBSERVATORY SECTOR</h2>
+        <div class="level-grid">
+          <div class="level-card" data-level="1">
+            <div class="level-card-header">
+              <span class="level-num">LEVEL 01</span>
+              <span class="level-diff diff-normal">TUTORIAL</span>
+            </div>
+            <h3>Controlled Tutorial Room</h3>
+            <p>Learn the potentiometer, dual motors, and energy rails with slow-moving nodes and guided instructions for <strong>60 seconds</strong>.</p>
+            <div class="level-meta">Duration: 60s · Guided Tutorial · Slow Nodes</div>
+            <button class="sci-btn sci-btn-primary start-level-btn" data-level="1">LAUNCH LEVEL 01</button>
+          </div>
+
+          <div class="level-card" data-level="2">
+            <div class="level-card-header">
+              <span class="level-num">LEVEL 02</span>
+              <span class="level-diff diff-hard">SURVIVAL</span>
+            </div>
+            <h3>Solar Shadow Survival</h3>
+            <p>Coordinate potentiometer balance with moving umbra &amp; penumbra shadow bands and fast dual-rail energy nodes for <strong>90 seconds</strong>.</p>
+            <div class="level-meta">Duration: 90s · Moving Shadows · Fast Nodes</div>
+            <button class="sci-btn sci-btn-primary start-level-btn" data-level="2">LAUNCH LEVEL 02</button>
+          </div>
+        </div>
+        <button id="btn-levels-back" class="sci-btn sci-btn-subtle">← BACK TO MENU</button>
+      </div>
+    </div>
+
+    <!-- How To Play Screen -->
+    <div id="howto-screen" class="overlay-screen">
+      <div class="modal-card modal-wide">
+        <h2 class="modal-title">HOW TO PLAY</h2>
+        <div class="howto-grid">
+          <div class="howto-item">
+            <div class="howto-icon">🎚️</div>
+            <h4>1. Control the Shadow Circuit</h4>
+            <p>Drag the central <strong>Potentiometer Slider</strong> with your mouse, or use <strong>A / D</strong> and <strong>← / →</strong> keys to distribute power between the <strong>Umbra (Left)</strong> and <strong>Penumbra (Right)</strong> motors.</p>
+          </div>
+          <div class="howto-item">
+            <div class="howto-icon">🌒</div>
+            <h4>2. Track Solar Shadows</h4>
+            <p>Moving solar shadows sweep across the observatory dome, changing how much power each motor needs. Watch the glowing <strong>Target Zone</strong> on the horizontal energy rail and align your slider inside it!</p>
+          </div>
+          <div class="howto-item">
+            <div class="howto-icon">⚡</div>
+            <h4>3. Dual Energy Rails &amp; Charges</h4>
+            <p>Two horizontal rails carry Cyan (<strong>+</strong>) and Purple (<strong>−</strong>) energy nodes. <strong>Identically charged nodes must never touch on the same rail!</strong> Click a node (or press <strong>Space / W / S / ↑ / ↓</strong>) to switch its rail.</p>
+          </div>
+          <div class="howto-item">
+            <div class="howto-icon">💠</div>
+            <h4>4. Catch Stabilizer Orbs</h4>
+            <p>In intense sectors, cyan <strong>Stabilizer Nodes</strong> appear along the rail. Slide through them to repair Observatory Integrity and earn bonus points.</p>
+          </div>
+        </div>
+        <button id="btn-howto-back" class="sci-btn sci-btn-primary">GOT IT — BACK TO MENU</button>
+      </div>
+    </div>
+
+    <!-- Settings Screen -->
+    <div id="settings-screen" class="overlay-screen">
+      <div class="modal-card">
+        <h2 class="modal-title">SYSTEM SETTINGS</h2>
+        <div class="settings-list">
+          <div class="setting-row">
+            <div>
+              <div class="setting-name">Audio Synthesizer</div>
+              <div class="setting-desc">Procedural sci-fi music, hums, alerts, and UI feedback</div>
+            </div>
+            <button id="btn-settings-sound" class="toggle-pill on">ON</button>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-name">Master Volume</div>
+              <div class="setting-desc">Adjust overall music and sound effect loudness</div>
+            </div>
+            <div class="range-wrap">
+              <input id="setting-volume" type="range" min="0" max="1" step="0.05" value="0.7" />
+              <span id="volume-val">70%</span>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-name">Keyboard Slider Speed</div>
+              <div class="setting-desc">Adjust responsiveness for A/D and Arrow keys</div>
+            </div>
+            <div class="range-wrap">
+              <input id="setting-sensitivity" type="range" min="0.5" max="2.0" step="0.1" value="1.0" />
+              <span id="sensitivity-val">1.0x</span>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-name">Visual Glow Effects</div>
+              <div class="setting-desc">High-intensity 2D canvas bloom and particles</div>
+            </div>
+            <button id="btn-settings-glow" class="toggle-pill on">HIGH</button>
+          </div>
+        </div>
+        <button id="btn-settings-back" class="sci-btn sci-btn-primary">SAVE &amp; RETURN</button>
+      </div>
+    </div>
+
+    <!-- Interactive Step-by-Step Tutorial Panel (Level 1) -->
+    <div id="interactive-tutorial-panel" class="overlay-screen">
+      <div class="modal-card modal-compact tut-card">
+        <div class="tut-step-header">
+          <span id="tut-step-badge" class="tut-tag">GUIDE 1 / 7</span>
+          <button id="btn-tut-skip" class="tut-skip-btn">SKIP TUTORIAL</button>
+        </div>
+        <h3 id="tut-step-title" class="tut-step-title">The Dual Motor Core</h3>
+        <p id="tut-step-body" class="tut-step-body"></p>
+        <div class="tut-progress-dots" id="tut-dots"></div>
+        <button id="btn-tut-next" class="sci-btn sci-btn-primary">CONTINUE →</button>
+      </div>
+    </div>
+
+    <!-- Pause Screen -->
+    <div id="pause-screen" class="overlay-screen">
+      <div class="modal-card modal-compact">
+        <h2 class="modal-title">CIRCUIT PAUSED</h2>
+        <p class="modal-subtitle">Observatory systems are held in stasis.</p>
+        <div class="menu-buttons">
+          <button id="btn-resume" class="sci-btn sci-btn-primary">▶ RESUME</button>
+          <button id="btn-pause-restart" class="sci-btn">↻ RESTART SECTOR</button>
+          <button id="btn-pause-sound" class="sci-btn sci-btn-subtle">🔊 SOUND: ON</button>
+          <button id="btn-pause-menu" class="sci-btn sci-btn-danger">✕ MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Confirm Restart Modal -->
+    <div id="confirm-restart-screen" class="overlay-screen">
+      <div class="modal-card modal-compact">
+        <div class="status-badge badge-danger">CONFIRMATION</div>
+        <h2 class="modal-title">RESTART SECTOR?</h2>
+        <p class="modal-subtitle">Current survival progress and score for this run will be reset.</p>
+        <div class="menu-buttons">
+          <button id="btn-confirm-restart-yes" class="sci-btn sci-btn-danger">↻ YES, RESTART</button>
+          <button id="btn-confirm-restart-no" class="sci-btn sci-btn-primary">← CANCEL</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over Screen -->
+    <div id="gameover-screen" class="overlay-screen">
+      <div class="modal-card modal-compact">
+        <div class="status-badge badge-danger">CRITICAL FAILURE</div>
+        <h2 class="modal-title title-danger">CIRCUIT COLLAPSE</h2>
+        <p id="gameover-reason" class="modal-subtitle">Observatory integrity dropped to 0%.</p>
+        <div class="stats-summary">
+          <div class="stat-box">
+            <span class="stat-label">FINAL SCORE</span>
+            <span id="go-score" class="stat-val">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">TIME SURVIVED</span>
+            <span id="go-time" class="stat-val">00:00</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">BEST SCORE</span>
+            <span id="go-best" class="stat-val">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">RATING</span>
+            <span id="go-rating" class="stat-val">C</span>
+          </div>
+        </div>
+        <div class="menu-buttons">
+          <button id="btn-go-retry" class="sci-btn sci-btn-primary">↻ RETRY SECTOR</button>
+          <button id="btn-go-menu" class="sci-btn">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Victory Screen -->
+    <div id="victory-screen" class="overlay-screen">
+      <div class="modal-card modal-compact">
+        <div class="status-badge badge-success">SECTOR STABILIZED</div>
+        <h2 class="modal-title title-success">ECLIPSE SURVIVED</h2>
+        <p id="victory-subtitle" class="modal-subtitle">Both Shadow Circuit motors maintained optimal harmony.</p>
+        <div class="stats-summary">
+          <div class="stat-box">
+            <span class="stat-label">TOTAL SCORE</span>
+            <span id="vic-score" class="stat-val">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">INTEGRITY LEFT</span>
+            <span id="vic-health" class="stat-val">100%</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">PEAK MULTIPLIER</span>
+            <span id="vic-combo" class="stat-val">x1.0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">BEST SCORE</span>
+            <span id="vic-best" class="stat-val">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">RATING</span>
+            <span id="vic-rating" class="stat-val">S</span>
+          </div>
+        </div>
+        <div class="menu-buttons">
+          <button id="btn-vic-next" class="sci-btn sci-btn-primary">▶ NEXT SECTOR</button>
+          <button id="btn-vic-replay" class="sci-btn">↻ REPLAY SECTOR</button>
+          <button id="btn-vic-menu" class="sci-btn">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/background.js"></script>
+  <script src="js/motors.js"></script>
+  <script src="js/rails.js"></script>
+  <script src="js/slider.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
