@@ -681,6 +681,23 @@ body {
     inset 0 1px 0 rgba(255, 228, 230, 0.1);
 }
 
+#pause-screen {
+  background: radial-gradient(circle at center, rgba(15, 23, 42, 0.78) 0%, rgba(4, 7, 20, 0.94) 100%);
+  backdrop-filter: blur(8px);
+}
+
+#pause-screen .modal-card {
+  border: 1.5px solid rgba(168, 85, 247, 0.65);
+  box-shadow: 0 18px 48px rgba(2, 4, 12, 0.82),
+    0 0 34px rgba(168, 85, 247, 0.24),
+    inset 0 1px 0 rgba(192, 132, 252, 0.22);
+}
+
+#pause-screen .modal-title {
+  color: #e0f2fe;
+  text-shadow: 0 0 16px rgba(168, 85, 247, 0.6);
+}
+
 .modal-title {
   font-size: 24px;
   letter-spacing: 2.5px;
